@@ -17,6 +17,12 @@ export function isHyperliquidMode(): boolean {
   return hasAdapter() && getAdapter().name === HYPERLIQUID_ADAPTER_NAME;
 }
 
+export const HYPERLIQUID_PAPER_ADAPTER_NAME = "hyperliquid-paper";
+
+export function isHyperliquidPaperMode(): boolean {
+  return hasAdapter() && getAdapter().name === HYPERLIQUID_PAPER_ADAPTER_NAME;
+}
+
 /** The Hyperliquid trading gateway (with leverage controls), or null in other modes. */
 export function getHlTrading(): HyperliquidTrading | null {
   if (!isHyperliquidMode()) return null;

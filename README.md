@@ -708,11 +708,19 @@ Copy `.env.example` to `.env.local`. Everything starting with `VITE_` is public,
 | `VITE_HL_BUILDER_ADDRESS` | Your builder (fee) address. **Setting it makes Hyperliquid the default adapter.** |
 | `VITE_HL_BUILDER_FEE` | Platform fee in tenths of a basis point, 0 to 100 (default 100 = 0.10% per side, Hyperliquid's perps maximum) |
 | `VITE_HL_NETWORK` | `mainnet` (default) or `testnet` |
-| `VITE_ADAPTER` | Force a backend: `hyperliquid`, `binance` or `demo`. Overrides the default above. |
+| `VITE_ADAPTER` | Force a backend: `hyperliquid`, `hyperliquid-paper`, `binance` or `demo`. Overrides the default above. |
 | `VITE_FEE_CONFIG_URL` | Optional JSON for a remote fee kill switch and banner message |
 | `VITE_GEO_CHECK_URL` | Optional geo-check endpoint used by the compliance gate |
 
 With neither `VITE_ADAPTER` nor `VITE_HL_BUILDER_ADDRESS` set, the app runs the bundled demo exactly as before.
+
+### Paper trade Hyperliquid markets
+
+Set `VITE_ADAPTER=hyperliquid-paper` in `.env.local` and restart `npm run dev`.
+This mode uses Hyperliquid mainnet market data regardless of `VITE_HL_NETWORK`.
+Search the watchlist for symbols such as `xyz:GOOGL` and `xyz:ORCL`.
+Orders and positions use the in-browser simulator with a virtual balance.
+The simulation can fill at the quote midpoint and resets on refresh.
 
 ### Run it on testnet
 
@@ -794,7 +802,7 @@ Everything works with no configuration. Optional environment variables:
 
 | Variable | Effect |
 | --- | --- |
-| `VITE_ADAPTER` | `binance` runs against live Binance prices, `hyperliquid` runs the [Hyperliquid broker](#hyperliquid-broker), `demo` forces the bundled demo |
+| `VITE_ADAPTER` | `binance` runs against live Binance prices, `hyperliquid` runs the [Hyperliquid broker](#hyperliquid-broker), `hyperliquid-paper` simulates orders using live Hyperliquid prices, `demo` forces the bundled demo |
 | `VITE_API_URL` | Base URL used by the legacy HTTP client in `src/services/api/` |
 
 **OpenCharts ships no analytics or telemetry.** Nothing leaves the browser

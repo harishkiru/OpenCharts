@@ -12,6 +12,7 @@ import type {
   OrderModification,
   PositionModification,
   TradingEvent,
+  TradingGateway,
   Unsubscribe,
 } from "./types.ts";
 
@@ -74,7 +75,7 @@ const ORDER_EVENTS: Record<string, TradingEvent["type"]> = {
   OrderModified: "order.placed",
 };
 
-export function createDemoAdapter(): OpenChartsAdapter {
+export function createDemoAdapter(): OpenChartsAdapter & { trading: TradingGateway } {
   return {
     name: "demo",
 

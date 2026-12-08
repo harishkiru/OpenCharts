@@ -56,6 +56,15 @@ const orders: Order[] = [];
 const closed: ClosedPosition[] = [];
 const fills: Fill[] = [];
 const lastPrice = new Map<string, number>();
+const liveSymbols = new Map<string, Symbol>();
+
+export function registerPaperSymbols(symbols: Symbol[]): void {
+  for (const symbol of symbols) liveSymbols.set(symbol.name, symbol);
+}
+
+function getPaperSymbol(name: string): Symbol | undefined {
+  return liveSymbols.get(name) ?? getDemoSymbol(name);
+}
 
 // ── Numeric helpers ───────────────────────────────────────────────────────
 
@@ -117,7 +126,7 @@ export function getClosedPositionsSummary(): {
 // ── Validation ────────────────────────────────────────────────────────────
 
 function requireSymbol(name: string): Symbol {
-  const symbol = getDemoSymbol(name);
+  const symbol = getPaperSymbol(name);
   if (!symbol) throw new EngineError("UNKNOWN_SYMBOL", `Unknown symbol: ${name}`);
   return symbol;
 }
@@ -189,7 +198,7 @@ function validateProtection(
 // ── Account maths ─────────────────────────────────────────────────────────
 
 function notional(symbol: string, qty: number, price: number): number {
-  const contractSize = getDemoSymbol(symbol)?.contractSize ?? 1;
+  const contractSize = getPaperSymbol(symbol)?.contractSize ?? 1;
   return price * qty * contractSize;
 }
 
@@ -198,7 +207,7 @@ function marginFor(symbol: string, qty: number, price: number): number {
 }
 
 function pnlOf(pos: Position, price: number): number {
-  const contractSize = getDemoSymbol(pos.symbolName)?.contractSize ?? 1;
+  const contractSize = pos.contractSize ?? 1;
   const dir = pos.side === "LONG" ? 1 : -1;
   return (price - pos.entryPrice) * pos.quantity * contractSize * dir;
 }
@@ -257,7 +266,7 @@ function openPosition(
     currentPrice: price,
     unrealizedPnl: 0,
     margin: money(marginFor(symbol, qty, price)),
-    contractSize: getDemoSymbol(symbol)?.contractSize ?? 1,
+    contractSize: getPaperSymbol(symbol)?.contractSize ?? 1,
     openedAt: new Date().toISOString(),
     takeProfit: tp ?? null,
     stopLoss: sl ?? null,
@@ -686,6 +695,7 @@ export function __resetForTests(): void {
   closed.length = 0;
   fills.length = 0;
   lastPrice.clear();
+  liveSymbols.clear();
   account.balance = STARTING_BALANCE;
   account.equity = STARTING_BALANCE;
   account.margin = 0;
